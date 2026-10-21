@@ -1,0 +1,28 @@
+{
+  "name": "team4",
+  "version": "1.0.0",
+  "description": "* Josh Reddy\r * Ken Dinh\r * Jordan Lawless\r * Gerry Colindres",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UAFS-CSCE41333/team4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/UAFS-CSCE41333/team4/issues"
+  },
+  "homepage": "https://github.com/UAFS-CSCE41333/team4#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

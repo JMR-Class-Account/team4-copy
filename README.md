@@ -13,7 +13,7 @@ Build a comprehensive competitive programming, learning, and recruiting platform
 
 ### Solution Requirements
 
-- NodeJS/Express/MySQL
+- NodeJS/Express/PostgreSQL
 - Any JavaScript Framework
 - Deployed as Cloud Native Application on Private Cloudstack cloud
 
@@ -42,3 +42,19 @@ D. Corporate Recruiting & Technical Assessments
 E. LMS Integration Tools
 * LTI (Learning Tools Interoperability) Compliance: Build LTI 1.3 integration standards to allow universities and online course providers to embed your programming problems and auto-graders directly into Canvas, Blackboard, Moodle, or Open edX.
 * Embeddable Widgets: Lightweight JavaScript widgets enabling instructors to embed a live code execution box or single-problem challenge inside external blog posts or coursework pages.
+
+### Local development with Docker
+
+The Docker Compose setup runs the Express API and PostgreSQL database. PostgreSQL initializes the starter schema for users, problems, submissions, problem discussions, votes, and badges on the first database start.
+
+1. Copy `.env.example` to `.env` and change the local database password if needed.
+2. Start the services from the repository root:
+
+   ```sh
+   docker compose up --build
+   ```
+
+3. Check the API and its database connection at `http://localhost:3000/health`.
+4. Stop the services with `docker compose down`. Database data is kept in the `postgres_data` volume.
+
+The API is available on port `3000` by default; set `APP_PORT` in `.env` to change the host port. The starter password in `.env.example` is for local development only and should be replaced before deployment.

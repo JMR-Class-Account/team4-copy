@@ -4,6 +4,8 @@
   "description": "* Josh Reddy\r * Ken Dinh\r * Jordan Lawless\r * Gerry Colindres",
   "main": "index.js",
   "scripts": {
+    "start": "node Backend/Server.js",
+    "dev": "node --watch Backend/Server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

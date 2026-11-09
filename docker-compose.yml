@@ -29,6 +29,7 @@ services:
       PGDATABASE: ${POSTGRES_DB:-team4}
       PGUSER: ${POSTGRES_USER:-team4}
       PGPASSWORD: ${POSTGRES_PASSWORD:-team4}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:

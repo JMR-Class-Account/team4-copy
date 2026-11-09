@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const pool = require('./src/config/db');
+const usersRoutes = require('./src/routes/usersRoutes');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -9,6 +10,7 @@ app.use(cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
 }));
 app.use(express.json());
+app.use('/api/users', usersRoutes);
 
 app.get('/health', async (req, res) => {
     try {

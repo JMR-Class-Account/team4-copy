@@ -116,6 +116,37 @@ Each feature has one file in each folder:
 | Courses      | `coursesModel.js`       | `coursesController.js`       | `coursesRoutes.js`       | `courses.test.js`      |
 | Competitions | `competitionsModel.js`  | `competitionsController.js`  | `competitionsRoutes.js`  | `competitions.test.js` |
 
+## User authentication
+
+With a new database volume, Docker Compose initializes the `users` and
+`user_sessions` tables automatically. If you already have a database volume,
+start the containers with the updated Compose file, then apply the session
+migration once from the repository root:
+
+```sh
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/002-user-sessions.sql'
+```
+
+The migration can be run again safely and keeps existing user data.
+
+| Method and route | Input | Success |
+| --- | --- | --- |
+| `POST /api/users/register` | JSON with `username`, `email`, and `password` | `201` with `{ user }` |
+| `POST /api/users/login` | JSON with `email` and `password` | `200` with `{ token, expires_at }` |
+| `GET /api/users/me` | `Authorization: Bearer <token>` | `200` with `{ user }` |
+| `POST /api/users/logout` | `Authorization: Bearer <token>` | `204` |
+
+For registration, use 3–50 ASCII letters, digits, or underscores for the
+username and 15–128 characters for the password. Usernames and emails are
+case-sensitive, matching the current database schema. Login uses the email
+address supplied during registration. Registration returns `409` if the
+username or email is taken. Login returns `401` for incorrect credentials.
+
+Sessions expire after eight hours. Protected routes can use
+`requireAuth` from `src/middleware/Auth.js` to read the signed-in account
+from `req.user`. The returned `user.id` is a string because PostgreSQL
+stores the ID as a `BIGINT`.
+
 ## Troubleshooting
 
 | Problem | Fix |

@@ -14,6 +14,7 @@ function App() {
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/competitions" element={<CompetitionsPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<LoginPage />} />
       </Routes>
     </>
   )

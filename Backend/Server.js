@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const pool = require('./src/config/db');
 const usersRoutes = require('./src/routes/usersRoutes');
+const problemsRoutes = require('./src/routes/problemsRoutes');
+const discussionsRoutes = require('./src/routes/discussionsRoutes');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -11,6 +13,8 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use('/api/users', usersRoutes);
+app.use('/api/problems', problemsRoutes);
+app.use('/api/discussions', discussionsRoutes);
 
 app.get('/health', async (req, res) => {
     try {
@@ -20,6 +24,14 @@ app.get('/health', async (req, res) => {
         console.error('Health check failed to connect to PostgreSQL:', error);
         res.status(503).json({ status: 'error', database: 'disconnected' });
     }
+});
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON.' });
+    if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Request is too large.' });
+    console.error('API request failed:', error);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
 const server = app.listen(port, '0.0.0.0', () => {

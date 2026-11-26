@@ -3,7 +3,7 @@ import { Alert, Avatar, Button, Container, Group, Loader, Menu, Stack, Text } fr
 import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 
-const links = [{ label: 'Courses', to: '/courses' }, { label: 'Competitions', to: '/competitions' }]
+const links = [{ label: 'Courses', to: '/courses' }, { label: 'Practice', to: '/problems' }, { label: 'Competitions', to: '/competitions' }]
 
 function Navbar() {
   const location = useLocation()
@@ -31,6 +31,7 @@ function Navbar() {
               <Menu.Target><Button variant="light" leftSection={<Avatar size={24} radius="xl" color="indigo">{user.username.slice(0, 1).toUpperCase()}</Avatar>}>{user.username}</Button></Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>Signed in as {user.username}</Menu.Label>
+                <Menu.Item component={Link} to={`/users/${user.id}/profile`}>Profile</Menu.Item>
                 <Menu.Item color="red" disabled={busy} onClick={handleLogout}>{busy ? 'Logging out…' : 'Log out'}</Menu.Item>
               </Menu.Dropdown>
             </Menu>

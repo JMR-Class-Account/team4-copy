@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 const token = 'a'.repeat(43)
-const user = { id: '1', username: 'ken_dinh', email: 'ken@example.com', reputation: 0 }
+const user = { id: '1', username: 'UserName', email: 'email@example.com', reputation: 0 }
 const password = 'a long test passphrase'
 
 async function mockApi(page, { loginStatus = 200, registerStatus = 201, expiresIn = 3600000, logoutFails = false, meStatus = 200 } = {}) {

@@ -39,7 +39,7 @@ async function createSession(userId, tokenHash) {
 
 async function findUserBySession(tokenHash) {
     const result = await pool.query(
-        `SELECT users.id, users.username, users.email, users.reputation, users.created_at
+        `SELECT users.id, users.username, users.email, users.reputation, users.created_at, users.role
          FROM user_sessions
          JOIN users ON users.id = user_sessions.user_id
          WHERE user_sessions.token_hash = $1

@@ -1,5 +1,5 @@
 module.exports = {
-    minPasswordLength: 15,
+    minPasswordLength: 7,
     maxPasswordLength: 128,
     sessionLifetimeHours: 8,
 };

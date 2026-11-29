@@ -28,6 +28,10 @@ async function prepare(req, res, { samplesOnly }) {
         res.status(404).json({ error: 'Problem not found.' });
         return null;
     }
+    if (problem.language && problem.language !== code.language) {
+        res.status(400).json({ error: `This problem is in the ${problem.language} section, so it only accepts ${problem.language} code.` });
+        return null;
+    }
     const tests = await testCases.list(problem.id, { samplesOnly });
     if (tests.length === 0) {
         res.status(409).json({ error: samplesOnly ? 'This problem has no sample tests yet.' : 'This problem has no tests yet.' });

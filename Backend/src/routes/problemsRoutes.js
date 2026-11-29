@@ -16,10 +16,10 @@ router.post('/:problemId/run', requireAuth, id, submissions.runSamples); // Run:
 router.post('/:problemId/submissions', requireAuth, id, submissions.submit); // Submit: all tests, saved
 router.get('/:problemId/submissions/me', requireAuth, id, submissions.listMine); // my attempts
 
-// Read-only entry points for the discussion UI until the Practice Arena is integrated.
-router.get('/', async (req, res) => res.json({ problems: await problems.list() }));
-router.get('/:problemId', id, async (req, res) => {
-    const problem = await problems.find(req.params.problemId);
+// Problem list and details. Signed-in users also get `solved` and `attempted` for each problem.
+router.get('/', requireAuth.optionalAuth, async (req, res) => res.json({ problems: await problems.list(req.user?.id) }));
+router.get('/:problemId', id, requireAuth.optionalAuth, async (req, res) => {
+    const problem = await problems.find(req.params.problemId, req.user?.id);
     if (!problem) return res.status(404).json({ error: 'Problem not found.' });
     const samples = await testCases.list(problem.id, { samplesOnly: true });
     res.json({ problem: { ...problem, samples: samples.map(({ input, expected_output }) => ({ input, expected_output })) } });

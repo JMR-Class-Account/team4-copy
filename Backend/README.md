@@ -174,7 +174,8 @@ and blank lines at the end.
 
 | Method and route | Input | Success |
 | --- | --- | --- |
-| `GET /api/problems/:problemId` | — | `200` with `{ problem }`, including `samples: [{ input, expected_output }]` |
+| `GET /api/problems` | Optional token | `200` with `{ problems: [{ id, title, difficulty, language, solved, attempted }] }`, grouped by language |
+| `GET /api/problems/:problemId` | Optional token | `200` with `{ problem }`, including `language`, `starter_code`, `solved`, `attempted`, and `samples: [{ input, expected_output }]` |
 | `POST /api/problems/:problemId/run` | Token, and JSON with `language` and `source` | `200` with `{ status, tests_passed, tests_total, compile_output, tests }`. Runs the sample tests only and saves nothing |
 | `POST /api/problems/:problemId/submissions` | Token, and JSON with `language` and `source` | `201` with `{ submission, compile_output, tests }`. Runs every test and saves the result |
 | `GET /api/problems/:problemId/submissions/me` | Token | `200` with `{ submissions }`, newest first, without the code |
@@ -186,12 +187,19 @@ verdict: `wrong_answer`, `time_limit_exceeded`, `memory_limit_exceeded`, `runtim
 output, or the program's output. A problem with no tests returns `409`. Accepted submissions
 earn the First Solve badge automatically.
 
-To add a problem with tests, insert a row into `problems` and its rows into
-`problem_test_cases`. `src/db/seed_practice_demo.sql` (the *Sum of Two Numbers* problem) is an
-example.
+`solved` is `true` once the signed-in user has an accepted submission, and `attempted` once they
+have any submission (both are `false` without a token).
 
-New databases set this up automatically. For an existing database, run the discussions and
-grading migrations and the sample problems once (each can be run again safely):
+Each problem has a `language` (`python`, `javascript`, `java`, `c`, or `cpp`), which puts it in
+that section of the Practice page and is the only language it accepts (`400` otherwise). A problem
+with no `language` is in the "Any language" section. `starter_code` is what the editor starts with.
+
+To add a problem with tests, insert a row into `problems` and its rows into
+`problem_test_cases`. `src/db/seed_practice_demo.sql` (the *Sum of Two Numbers* problem) and
+`src/db/seed_language_problems.sql` (three problems per language) are examples.
+
+New databases set this up automatically. For an existing database, run the discussions,
+grading, and problem-language migrations and the sample problems once (each can be run again safely):
 
 ```sh
 docker compose up -d --build
@@ -199,6 +207,8 @@ docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$P
 docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/004-discussion-demo.sql'
 docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/005-grading.sql'
 docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/006-practice-demo.sql'
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/007-problem-languages.sql'
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/008-language-problems.sql'
 ```
 
 If you run the API with `npm run dev` instead of Docker, the runner isn't reachable (it has no

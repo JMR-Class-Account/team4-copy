@@ -12,6 +12,10 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./Backend/src/db/init.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
       - ./Backend/src/db/migrations/001_user_sessions.sql:/docker-entrypoint-initdb.d/002-user-sessions.sql:ro
+      - ./Backend/src/db/migrations/002_discussions.sql:/docker-entrypoint-initdb.d/003-discussions.sql:ro
+      - ./Backend/src/db/seed_discussion_demo.sql:/docker-entrypoint-initdb.d/004-discussion-demo.sql:ro
+      - ./Backend/src/db/migrations/003_grading.sql:/docker-entrypoint-initdb.d/005-grading.sql:ro
+      - ./Backend/src/db/seed_practice_demo.sql:/docker-entrypoint-initdb.d/006-practice-demo.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s

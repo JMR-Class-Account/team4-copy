@@ -31,7 +31,9 @@ Student code is untrusted, so every run is boxed in:
 
 ## API
 
-The API talks to it with `Backend/src/services/runnerService.js`. You shouldn't need to call it directly.
+The API talks to it with `Backend/src/services/runnerService.js`, and grades problems with
+`Backend/src/services/gradingService.js` (see "Grading" in `Backend/README.md`). You shouldn't
+need to call it directly.
 
 ### `POST /run`
 

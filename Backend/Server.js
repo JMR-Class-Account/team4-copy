@@ -5,6 +5,7 @@ const usersRoutes = require('./src/routes/usersRoutes');
 const problemsRoutes = require('./src/routes/problemsRoutes');
 const discussionsRoutes = require('./src/routes/discussionsRoutes');
 const runRoutes = require('./src/routes/runRoutes');
+const submissionsRoutes = require('./src/routes/submissionsRoutes');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -17,6 +18,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/problems', problemsRoutes);
 app.use('/api/discussions', discussionsRoutes);
 app.use('/api/run', runRoutes);
+app.use('/api/submissions', submissionsRoutes);
 
 app.get('/health', async (req, res) => {
     try {

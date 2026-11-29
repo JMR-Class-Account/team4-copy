@@ -1,8 +1,8 @@
 const pool = require('../config/db');
 
-// The problem's time limit, or undefined if there is no such problem.
+// The problem's time limit and required language (null = any), or undefined if there is no such problem.
 async function findProblemLimits(problemId) {
-    const { rows } = await pool.query('SELECT id, time_limit_ms FROM problems WHERE id = $1', [problemId]);
+    const { rows } = await pool.query('SELECT id, time_limit_ms, language FROM problems WHERE id = $1', [problemId]);
     return rows[0];
 }
 

@@ -147,6 +147,30 @@ Sessions expire after eight hours. Protected routes can use
 from `req.user`. The returned `user.id` is a string because PostgreSQL
 stores the ID as a `BIGINT`.
 
+## Running code
+
+Student code runs in the separate code runner container (see `Runner/README.md`), never in the API.
+`docker compose up --build` starts it automatically. The API reaches it at `RUNNER_URL`
+(`http://runner:2358` in Docker).
+
+| Method and route | Input | Success |
+| --- | --- | --- |
+| `GET /api/run/languages` | — | `200` with `{ languages: [{ id, name }] }` |
+| `POST /api/run` | `Authorization: Bearer <token>` and JSON with `language`, `source`, and optional `stdin` | `200` with `{ compile, result }` |
+
+`POST /api/run` is for the editor's **Run** button: it runs the code once with the given
+input and saves nothing. `compile.status` is `ok` or `compile_error` (with the compiler's
+messages in `compile.output`). `result` has `status`, `stdout`, `stderr`, `exitCode`, and
+`timeMs`, or is `null` when compiling failed. Each user can have one run going at a time
+(`429` otherwise), and the API returns `503` if the runner is down or busy.
+
+Grading submissions against a problem's test cases should call `run()` in
+`src/services/runnerService.js` with every test input, then compare each `stdout` with the
+expected output.
+
+If you run the API with `npm run dev` instead of Docker, the runner isn't reachable (it has no
+published port), so `/api/run` returns `503`. Use `docker compose up --build` to try running code.
+
 ## Troubleshooting
 
 | Problem | Fix |

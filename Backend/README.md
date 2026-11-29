@@ -147,6 +147,63 @@ Sessions expire after eight hours. Protected routes can use
 from `req.user`. The returned `user.id` is a string because PostgreSQL
 stores the ID as a `BIGINT`.
 
+## Running code
+
+Student code runs in the separate code runner container (see `Runner/README.md`), never in the API.
+`docker compose up --build` starts it automatically. The API reaches it at `RUNNER_URL`
+(`http://runner:2358` in Docker).
+
+| Method and route | Input | Success |
+| --- | --- | --- |
+| `GET /api/run/languages` | — | `200` with `{ languages: [{ id, name }] }` |
+| `POST /api/run` | `Authorization: Bearer <token>` and JSON with `language`, `source`, and optional `stdin` | `200` with `{ compile, result }` |
+
+`POST /api/run` is for the editor's **Run** button: it runs the code once with the given
+input and saves nothing. `compile.status` is `ok` or `compile_error` (with the compiler's
+messages in `compile.output`). `result` has `status`, `stdout`, `stderr`, `exitCode`, and
+`timeMs`, or is `null` when compiling failed. Each user can have one run going at a time
+(`429` otherwise), and the API returns `503` if the runner is down or busy.
+
+### Grading
+
+Each problem has test cases in the `problem_test_cases` table, in order. Tests marked
+`is_sample` are shown to students; the rest are hidden. A problem's `time_limit_ms` (default
+2000) applies to each test. `src/services/gradingService.js` runs the code on every test and
+compares the output line by line, ignoring Windows line endings, spaces at the end of a line,
+and blank lines at the end.
+
+| Method and route | Input | Success |
+| --- | --- | --- |
+| `GET /api/problems/:problemId` | — | `200` with `{ problem }`, including `samples: [{ input, expected_output }]` |
+| `POST /api/problems/:problemId/run` | Token, and JSON with `language` and `source` | `200` with `{ status, tests_passed, tests_total, compile_output, tests }`. Runs the sample tests only and saves nothing |
+| `POST /api/problems/:problemId/submissions` | Token, and JSON with `language` and `source` | `201` with `{ submission, compile_output, tests }`. Runs every test and saves the result |
+| `GET /api/problems/:problemId/submissions/me` | Token | `200` with `{ submissions }`, newest first, without the code |
+| `GET /api/submissions/:submissionId` | Token (owner or admin) | `200` with `{ submission }`, including `source_code` and `error_output` |
+
+`status` is `accepted` only when every test passes. Otherwise it is the first failing test's
+verdict: `wrong_answer`, `time_limit_exceeded`, `memory_limit_exceeded`, `runtime_error`, or
+`compile_error`. Hidden tests only report `verdict` and `time_ms`, never their input, expected
+output, or the program's output. A problem with no tests returns `409`. Accepted submissions
+earn the First Solve badge automatically.
+
+To add a problem with tests, insert a row into `problems` and its rows into
+`problem_test_cases`. `src/db/seed_practice_demo.sql` (the *Sum of Two Numbers* problem) is an
+example.
+
+New databases set this up automatically. For an existing database, run the discussions and
+grading migrations and the sample problems once (each can be run again safely):
+
+```sh
+docker compose up -d --build
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/003-discussions.sql'
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/004-discussion-demo.sql'
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/005-grading.sql'
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/006-practice-demo.sql'
+```
+
+If you run the API with `npm run dev` instead of Docker, the runner isn't reachable (it has no
+published port), so `/api/run` returns `503`. Use `docker compose up --build` to try running code.
+
 ## Troubleshooting
 
 | Problem | Fix |

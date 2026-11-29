@@ -12,6 +12,10 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./Backend/src/db/init.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
       - ./Backend/src/db/migrations/001_user_sessions.sql:/docker-entrypoint-initdb.d/002-user-sessions.sql:ro
+      - ./Backend/src/db/migrations/002_discussions.sql:/docker-entrypoint-initdb.d/003-discussions.sql:ro
+      - ./Backend/src/db/seed_discussion_demo.sql:/docker-entrypoint-initdb.d/004-discussion-demo.sql:ro
+      - ./Backend/src/db/migrations/003_grading.sql:/docker-entrypoint-initdb.d/005-grading.sql:ro
+      - ./Backend/src/db/seed_practice_demo.sql:/docker-entrypoint-initdb.d/006-practice-demo.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -31,10 +35,16 @@ services:
       PGUSER: ${POSTGRES_USER:-team4}
       PGPASSWORD: ${POSTGRES_PASSWORD:-team4}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      RUNNER_URL: http://runner:2358
     ports:
       - "${APP_PORT:-3000}:3000"
+    networks:
+      - default
+      - runner
     depends_on:
       db:
+        condition: service_healthy
+      runner:
         condition: service_healthy
     healthcheck:
       test:
@@ -46,6 +56,46 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  # Compiles and runs student code. It is only on the private `runner` network:
+  # no published port and no internet access, so only the API can reach it.
+  runner:
+    build: ./Runner
+    restart: unless-stopped
+    environment:
+      RUNNER_SLOTS: 4
+    networks:
+      - runner
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777,exec
+    mem_limit: 1536m
+    cpus: 2
+    pids_limit: 512
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID # start each program as an unprivileged slot user
+      - SETGID
+      - CHOWN # give the run folder to that user
+      - DAC_OVERRIDE # clean up the run folder afterwards
+      - KILL # stop programs that run too long
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:2358/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  runner:
+    internal: true
 
 volumes:
   postgres_data:

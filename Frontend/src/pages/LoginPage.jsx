@@ -3,6 +3,9 @@ import { Alert, Anchor, Button, Container, Divider, Paper, PasswordInput, Stack,
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { apiRequest, safeReturnPath } from '../lib/api'
+import { TypingText } from '../components/TypingText.jsx'
+import classes from './LoginPage.module.css'
+
 
 function LoginPage() {
   const location = useLocation()
@@ -28,7 +31,7 @@ function LoginPage() {
     if (!/^[^\s@\x00-\x1f]+@[^\s@\x00-\x1f]+\.[^\s@\x00-\x1f]+$/.test(cleanEmail) || cleanEmail.length > 320) validation.email = 'Enter a valid email address.'
     if (signup && !/^[A-Za-z0-9_]{3,50}$/.test(username.trim())) validation.username = 'Use 3–50 letters, numbers, or underscores.'
     const length = Array.from(password).length
-    if (!length || length > 128 || (signup && length < 7)) validation.password = signup ? 'Use 7–128 characters.' : 'Enter your password (up to 128 characters).'
+    if (!length || length > 128 || (signup && length < 15)) validation.password = signup ? 'Use 15–128 characters.' : 'Enter your password (up to 128 characters).'
     setErrors(validation)
     setError('')
     if (Object.keys(validation).length) return
@@ -50,16 +53,18 @@ function LoginPage() {
 
   return (
     <Container size={460} py={{ base: 32, sm: 64 }}>
-      <Text ta="center" c="indigo" fw={700} size="sm" tt="uppercase" mb="xs">Team 4 · Learn. Practice. Discuss.</Text>
-      <Title order={1} ta="center">{signup ? 'Create your account' : 'Welcome back'}</Title>
-      <Text ta="center" c="dimmed" mt="xs" mb="xl">{signup ? 'Start learning and join the conversation.' : 'Log in to continue your learning journey.'}</Text>
-      <Paper withBorder shadow="sm" radius="lg" p={{ base: 'lg', sm: 'xl' }}>
+      <Text ta="center" c="brand" fw={700} size="sm" tt="uppercase" mb="xs">Care to join us?</Text>
+      <Title order={1} ta="center">
+        <TypingText text={signup ? 'Create your account.' : 'Please verify credentials.'} />
+      </Title>
+      <Text ta="center" c="dimmed" mt="xs" mb="xl">{signup ? 'What should we call you?.' : 'Matter of procedure.'}</Text>
+      <Paper withBorder shadow="sm" radius="lg" p={{ base: 'lg', sm: 'xl' }} className={classes.formCard}>
         <form onSubmit={submit} noValidate aria-label={signup ? 'Sign up' : 'Log in'}>
           <Stack gap="md">
-            {notice && <Alert color="green" role="status">{notice}</Alert>}
-            {signup && <TextInput label="Username" placeholder="example123" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} error={errors.username} disabled={busy} required />}
+            {notice && <Alert role="status">{notice}</Alert>}
+            {signup && <TextInput label="Username" placeholder="ken_dinh" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} error={errors.username} disabled={busy} required />}
             <TextInput label="Email" placeholder="you@example.com" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} error={errors.email} disabled={busy} required />
-            <PasswordInput label="Password" placeholder={signup ? 'Create a password' : 'Your password'} autoComplete={signup ? 'new-password' : 'current-password'} description={signup ? '7–128 characters. Spaces and passphrases are welcome.' : undefined} value={password} onChange={e => setPassword(e.target.value)} error={errors.password} disabled={busy} visibilityToggleButtonProps={{ 'aria-label': 'Show or hide password' }} required />
+            <PasswordInput label="Password" placeholder={signup ? 'Create a password' : 'Your password'} autoComplete={signup ? 'new-password' : 'current-password'} description={signup ? '15–128 characters. Spaces and passphrases are welcome.' : undefined} value={password} onChange={e => setPassword(e.target.value)} error={errors.password} disabled={busy} visibilityToggleButtonProps={{ 'aria-label': 'Show or hide password' }} required />
             {error && <Alert color="red" title={signup ? 'Could not create account' : 'Could not log in'} role="alert">{error}</Alert>}
             <Button type="submit" fullWidth size="md" loading={busy}>{signup ? 'Create account' : 'Log in'}</Button>
           </Stack>

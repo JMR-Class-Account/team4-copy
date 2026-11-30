@@ -1,0 +1,5 @@
+/* Light mode only: a slightly darker panel so the form stands out from the page. */
+:global([data-mantine-color-scheme='light']) .formCard {
+  background-color: #d3d7dc;
+  border-color: #b9bfc7;
+}

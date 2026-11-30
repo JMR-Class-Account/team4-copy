@@ -1,0 +1,32 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fades the grid out toward the edges so it never fights the content. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    color-mix(in srgb, var(--mantine-color-body) 25%, transparent) 4%,
+    color-mix(in srgb, var(--mantine-color-body) 40%, transparent) 18%,
+    color-mix(in srgb, var(--mantine-color-body) 50%, transparent) 22%,
+    color-mix(in srgb, var(--mantine-color-body) 80%, transparent) 30%,
+    color-mix(in srgb, var(--mantine-color-body) 80%, transparent) 70%,
+    color-mix(in srgb, var(--mantine-color-body) 50%, transparent) 78%,
+    color-mix(in srgb, var(--mantine-color-body) 40%, transparent) 82%,
+    color-mix(in srgb, var(--mantine-color-body) 25%, transparent) 96%,
+    transparent 100%
+  );
+}
